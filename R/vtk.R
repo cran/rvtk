@@ -42,9 +42,11 @@ CppFlags <- function() {
 #' @param modules A character vector of VTK module names to link against,
 #'   e.g. `c("vtkIOLegacy", "vtkCommonCore")`.  When `NULL` (the default) all
 #'   available modules are included.  When non-`NULL`, only the requested
-#'   modules are linked, which avoids pulling in object files that reference
-#'   symbols from modules outside the selected set when using the pre-built
-#'   static bundle.
+#'   modules are linked, which reduces link time and produces a smaller
+#'   downstream package when only part of VTK is used.
+#' @param check Whether to verify that every requested module is available in
+#'   the detected VTK installation (see [available_modules()]) and fail with an
+#'   actionable error when one is missing.  Default `TRUE`.
 #'
 #' @return A single character string of linker flags, written to stdout (so
 #'   that it can be captured by shell command substitution in `configure`) and
@@ -53,7 +55,10 @@ CppFlags <- function() {
 #' flags <- LdFlags()
 #' @seealso [use_rvtk()]
 #' @export
-LdFlags <- function(modules = NULL) {
+LdFlags <- function(modules = NULL, check = TRUE) {
+  if (check) {
+    vtk_check_modules(modules)
+  }
   flags <- read_vtk_conf(modules = modules)[["VTK_LIBS"]]
   writeLines(flags)
   invisible(flags)
@@ -87,9 +92,11 @@ LdFlags <- function(modules = NULL) {
 #' @param modules A character vector of VTK module names to link against,
 #'   e.g. `c("vtkIOLegacy", "vtkCommonCore")`.  When `NULL` (the default) all
 #'   available modules are included.  When non-`NULL`, only the requested
-#'   modules are linked, which avoids pulling in object files that reference
-#'   symbols from modules outside the selected set when using the pre-built
-#'   static bundle.
+#'   modules are linked, which reduces link time and produces a smaller
+#'   downstream package when only part of VTK is used.
+#' @param check Whether to verify that every requested module is available in
+#'   the detected VTK installation (see [available_modules()]) and fail with an
+#'   actionable error when one is missing.  Default `TRUE`.
 #' @param os_type A string identifying the operating-system type, defaulting to
 #'   `.Platform$OS.type`.  Override to `"windows"` or `"unix"` in tests to
 #'   exercise the Windows response-file branch without needing a Windows
@@ -104,7 +111,15 @@ LdFlags <- function(modules = NULL) {
 #' ref <- LdFlagsFile(rsp)
 #' @seealso [use_rvtk()]
 #' @export
-LdFlagsFile <- function(path, modules = NULL, os_type = .Platform$OS.type) {
+LdFlagsFile <- function(
+  path,
+  modules = NULL,
+  check = TRUE,
+  os_type = .Platform$OS.type
+) {
+  if (check) {
+    vtk_check_modules(modules)
+  }
   flags <- read_vtk_conf(modules = modules)[["VTK_LIBS"]]
   if (os_type == "windows") {
     ## On Windows the flags string can exceed the 8191-char cmd.exe limit.
@@ -134,7 +149,102 @@ VtkVersion <- function() {
   read_vtk_conf()[["VTK_VERSION"]]
 }
 
+#' VTK modules available in this installation
+#'
+#' Returns the VTK modules that the installation detected at configure time can
+#' link against.  With the pre-built archives this is the full module list
+#' shipped (recorded in `inst/vtk_modules.txt`); with a system VTK it is
+#' derived from the static libraries and linker flags recorded in `vtk.conf`.
+#'
+#' This lets downstream packages fail fast at install time when a module they
+#' require is missing from a system VTK installation, with a hint to compile
+#' VTK with that module or fall back to the pre-built archives (which ship all
+#' modules).
+#'
+#' @return A character vector of available VTK module names, e.g.
+#'   `c("vtkCommonCore", "vtkIOLegacy", ...)`, sorted.
+#' @examples
+#' mods <- available_modules()
+#' @seealso [LdFlagsFile()]
+#' @export
+available_modules <- function() {
+  path <- system.file("vtk_modules.txt", package = "rvtk", mustWork = FALSE)
+  if (nzchar(path)) {
+    mods <- readLines(path, warn = FALSE)
+    mods <- trimws(mods[nzchar(trimws(mods)) & !startsWith(trimws(mods), "#")])
+  } else {
+    mods <- vtk_conf_modules(read_vtk_conf())
+  }
+  unique(sort(mods))
+}
+
 # Internal helper -------------------------------------------------------
+
+## Verify that every requested module is present in the detected VTK
+## installation. Called by LdFlags()/LdFlagsFile() when `check = TRUE`.
+## Fails with an actionable error message (cli-formatted when cli is
+## available) explaining that the module is missing from the system VTK and
+## how to fix it (recompile VTK with the module, or fall back to the
+## pre-built archives which ship all modules).
+vtk_check_modules <- function(modules) {
+  if (is.null(modules) || length(modules) == 0L) {
+    return(invisible(NULL))
+  }
+  avail <- available_modules()
+  missing <- setdiff(normalize_module(modules), normalize_module(avail))
+  if (length(missing) == 0L) {
+    return(invisible(NULL))
+  }
+  conf <- read_vtk_conf()
+  sys_note <- if (identical(conf[["VTK_PREBUILT"]], "yes")) {
+    ""
+  } else {
+    paste0(
+      "\n",
+      "This VTK installation was detected as a system installation. ",
+      "Recompile VTK with the missing module(s) enabled, or install rvtk ",
+      "with pre-built archives instead (e.g. set RVTK_FORCE_PREBUILT=1)."
+    )
+  }
+  if (rvtk_has_cli()) {
+    msg <- paste0(
+      "VTK module(s) not available: ",
+      paste0("\"", missing, "\"", collapse = ", "),
+      ".",
+      sys_note,
+      "\nAvailable modules: ",
+      paste0("\"", avail, "\"", collapse = ", "),
+      "."
+    )
+    cli::cli_abort(msg)
+  } else {
+    stop(
+      "VTK module(s) not available: ",
+      paste(missing, collapse = ", "),
+      ". Available modules: ",
+      paste(avail, collapse = ", "),
+      ".",
+      sys_note,
+      call. = FALSE
+    )
+  }
+}
+
+## Derive the module list from a parsed vtk.conf (the fallback for system
+## VTK installations that do not ship a vtk_modules.txt).
+vtk_conf_modules <- function(conf) {
+  flags <- conf[["VTK_LIBS"]]
+  if (is.null(flags) || !nzchar(trimws(flags))) {
+    return(character(0))
+  }
+  tokens <- strsplit(flags, "[[:space:]]+")[[1]]
+  tokens <- tokens[nzchar(tokens)]
+  libs <- sub("^-l", "", tokens[grepl("^-l", tokens)])
+  stems <- normalize_module(libs)
+  ## Keep the VTK modules (vtk<UpperCase>) and vtksys (a VTK module in its own
+  ## right); drop the bundled third-party libs (libvtkzlib, libvtkexpat, ...).
+  stems[grepl("^vtk[A-Z]", stems) | stems == "vtksys"]
+}
 
 read_vtk_conf <- function(
   path = NULL,
@@ -284,7 +394,67 @@ read_vtk_conf <- function(
     }
   }
 
+  ## On the system-VTK supply path (no prebuilt archives, no Windows subdir),
+  ## honor the `modules` argument exactly as the prebuilt/Windows paths do.
+  ## Without this, `LdFlags(modules = ...)` returns the full set of system
+  ## libraries recorded in vtk.conf (the curated default list) and the request
+  ## is silently ignored -- asymmetric with the prebuilt path, which filters.
+  ## The same "requested modules + third-party libraries" semantics are kept so
+  ## that the two supply paths are interchangeable for a given `modules` value.
+  if (
+    is.null(conf[["VTK_SUBDIR"]]) &&
+      !identical(conf[["VTK_PREBUILT"]], "yes")
+  ) {
+    conf[["VTK_LIBS"]] <- filter_lib_flags(conf[["VTK_LIBS"]], modules)
+  }
+
   conf
+}
+
+## Normalize a VTK module name or library stem for matching: strip a leading
+## "lib", a trailing extension, and a version suffix.
+##   "vtkIOLegacy-9.1"  -> "vtkIOLegacy"
+##   "libvtkCommonCore" -> "vtkCommonCore"
+normalize_module <- function(x) {
+  x <- sub("^lib", "", x)
+  x <- sub("\\.[^.]*$", "", x)
+  sub("-([0-9].*)$", "", x)
+}
+
+## Filter a linker-flags string (e.g. "-L/usr/lib -lvtkIOLegacy-9.1 -lvtksys")
+## down to the requested modules.  Non-`-l` flags (e.g. `-L...`, `-Wl,...`,
+## `-rpath`) pass through unchanged.  Non-VTK libraries (anything whose stem
+## is not `vtk<UpperCase>`, e.g. vtksys, z, expat) are always kept, mirroring
+## filter_libs()'s third-party rule, so that transitive dependencies survive.
+## If modules is NULL the flags are returned unchanged.
+filter_lib_flags <- function(flags, modules) {
+  if (is.null(modules) || is.null(flags) || !nzchar(trimws(flags))) {
+    return(flags)
+  }
+  tokens <- strsplit(flags, "[[:space:]]+")[[1]]
+  tokens <- tokens[nzchar(tokens)]
+  is_lib <- grepl("^-l", tokens)
+  if (!any(is_lib)) {
+    return(flags)
+  }
+  mods <- normalize_module(modules)
+  stems <- normalize_module(sub("^-l", "", tokens[is_lib]))
+  is_vtk_module <- grepl("^vtk[A-Z]", stems)
+  keep <- !is_vtk_module | stems %in% mods
+  ## Rebuild the token list, keeping non-`-l` tokens and surviving `-l` tokens.
+  out <- character(0)
+  j <- 1L
+  for (i in seq_along(tokens)) {
+    if (!is_lib[i]) {
+      out <- c(out, tokens[i])
+    } else {
+      if (keep[j]) {
+        out <- c(out, tokens[i])
+      }
+      j <- j + 1L
+    }
+  }
+  paste(out, collapse = " ")
 }
 
 ## Filter a vector of library filenames (basenames or full paths) to only

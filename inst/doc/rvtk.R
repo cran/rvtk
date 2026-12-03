@@ -14,26 +14,7 @@ CppFlags()
 
 
 ## -----------------------------------------------------------------------------
-c(
-  "vtkIOLegacy",
-  "vtkIOXML",
-  "vtkIOXMLParser",
-  "vtkIOCore",
-  "vtkIOGeometry",
-  "vtkFiltersCore",
-  "vtkFiltersGeneral",
-  "vtkFiltersGeometry",
-  "vtkFiltersModeling",
-  "vtkFiltersExtraction",
-  "vtkCommonCore",
-  "vtkCommonDataModel",
-  "vtkCommonExecutionModel",
-  "vtkCommonMath",
-  "vtkCommonMisc",
-  "vtkCommonSystem",
-  "vtkCommonTransforms",
-  "vtksys"
-)
+modules = NULL
 
 
 ## ----eval = FALSE-------------------------------------------------------------
@@ -49,6 +30,13 @@ c(
 ## -----------------------------------------------------------------------------
 # flags for just the I/O + core modules
 LdFlags(modules = c("vtkIOLegacy", "vtkCommonCore", "vtkCommonDataModel"))
+
+
+## -----------------------------------------------------------------------------
+# modules available in this VTK installation (pre-built archives ship the
+# complete set recorded in vtk_modules.txt; system VTK is derived from the
+# recorded linker flags)
+available_modules()
 
 
 ## ----eval = FALSE-------------------------------------------------------------

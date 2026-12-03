@@ -1,6 +1,6 @@
 Package: rvtk
 Title: Bindings for the Visualization Toolkit ('VTK')
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: c(
     person(
         given = "Aymeric",
@@ -16,8 +16,9 @@ Description: Makes the Visualization Toolkit ('VTK') available to R packages
     'Imports: rvtk' and obtain the correct compiler and linker flags at
     install time from CppFlags(), LdFlags(), and LdFlagsFile(); the use_rvtk()
     helper writes all required build-time files in one step. Pre-built
-    libraries are provided for macOS, Linux, and Windows; on Windows a
-    shared-DLL build is available via 'VTK_LINK_TYPE=shared'.
+    libraries cover all VTK modules that can be built without external
+    dependencies, and downstream packages can opt in to linking only the
+    modules they need.
 License: MIT + file LICENSE
 Encoding: UTF-8
 URL: https://github.com/astamm/rvtk, https://astamm.github.io/rvtk/
@@ -27,9 +28,9 @@ Suggests: cli, knitr, quarto, tinytest
 Config/roxygen2/version: 8.1.1
 Config/roxygen2/markdown: TRUE
 VignetteBuilder: quarto
-Packaged: 2026-11-17 22:17:30 UTC; stamm-a
+Packaged: 2026-12-03 07:57:26 UTC; stamm-a
 Author: Aymeric Stamm [aut, cre, cph] (ORCID:
     <https://orcid.org/0000-0002-8725-3654>)
 Maintainer: Aymeric Stamm <aymeric.stamm@cnrs.fr>
 Repository: CRAN
-Date/Publication: 2026-11-18 09:50:07 UTC
+Date/Publication: 2026-12-03 12:30:02 UTC

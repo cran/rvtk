@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Testing rvtk with downstream packages</title>
+<style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+</style>
+</head>
+
+<body>
+
+
+<header id="title-block-header">
+<h1 class="title">Testing rvtk with downstream packages</h1>
+
+</header>
+
+
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rvtk)</span></code></pre></div>
+</div>
+<h2 id="scope-and-audience">Scope and audience</h2>
+<p>The <a href="rvtk.html">rvtk</a> vignette is written for <em>downstream package authors</em>: it explains how to link an R package against VTK through rvtk. This vignette is written for <strong>rvtk maintainers</strong> (and for curious downstream authors who want to know what the CI badge really checks). It describes how rvtk tests itself against <em>other packages</em> that consume it, and how the pre-built VTK archives are validated before they are published.</p>
+<p>The guarantees on offer are deliberately layered:</p>
+<ol type="1">
+<li><strong>A minimal, scaffolded consumer</strong> (<a href="https://github.com/astamm/rvtk/blob/main/.github/workflows/downstream-check.yaml"><code>downstream-check.yaml</code></a>) proves that the two setup strategies produce identical build configuration, on every supported platform and VTK strategy.</li>
+<li><strong>A real-world consumer</strong> (<a href="https://github.com/astamm/rvtk/blob/main/.github/workflows/riot-check.yaml"><code>riot-check.yaml</code></a>) proves that an actual package (<code>riot</code>, the original motivation for rvtk) installs, links, and round-trips its real VTK files.</li>
+<li><strong>CRAN-checker environments</strong> (<a href="https://github.com/astamm/rvtk/blob/main/.github/workflows/prebuilt-audit.yaml"><code>prebuilt-audit.yaml</code></a>) replicate the exact containers CRAN uses for Linux aarch64 and musl, where hosted GitHub runners cannot exercise the archives.</li>
+<li><strong>Archive-level gates</strong> inside <a href="https://github.com/astamm/rvtk/blob/main/.github/workflows/build-vtk-libs.yml"><code>build-vtk-libs.yml</code></a> run before any archive is packaged: a whole-archive link, a macOS deployment-target check, and a libc++-ABI check.</li>
+</ol>
+<h2 id="the-minimal-consumer-downstream-check.yaml">The minimal consumer: <code>downstream-check.yaml</code></h2>
+<p>File: <code>.github/workflows/downstream-check.yaml</code> (604 lines; workflow-level <code>cache-version: downstream-check-v1</code>).</p>
+<p>The workflow scaffolds a throwaway R package from scratch with <code>usethis::create_package()</code> + <code>usethis::use_cpp11()</code>, attaches VTK by the two strategies described in the rvtk vignette, and asserts they produce <strong>byte-identical</strong> <code>src/Makevars</code>, <code>src/Makevars.win</code>, and <code>tools/configure.R</code> (the reference files are written to a neutral <code>REF_DIR</code> so every matrix leg compares against the same baseline). It then runs <code>R CMD check</code> on the scaffolded package.</p>
+<h3 id="the-matrix">The matrix</h3>
+<p>Twenty matrix legs (<code>.github/workflows/downstream-check.yaml:55–103</code>):</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>OS</th>
+<th>VTK strategy (× attach strategy)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>macOS (release)</td>
+<td>system, prebuilt-static, built-shared (× manual / <code>use_rvtk</code>)</td>
+</tr>
+<tr class="even">
+<td>Windows (release)</td>
+<td>system, prebuilt-static, prebuilt-shared (× manual / <code>use_rvtk</code>)</td>
+</tr>
+<tr class="odd">
+<td>Linux (release)</td>
+<td>system, prebuilt-static, built-shared (× manual / <code>use_rvtk</code>)</td>
+</tr>
+<tr class="even">
+<td>Linux (release)</td>
+<td>prebuilt-static-<strong>libcxx</strong> (× manual / <code>use_rvtk</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The three VTK strategies mirror what a downstream package can encounter:</p>
+<ul>
+<li><strong>system</strong> — VTK installed from the OS package manager (Homebrew, apt, Rtools45 pacman), shared libraries.</li>
+<li><strong>prebuilt-static / prebuilt-shared</strong> — rvtk downloads its pre-built archives (<code>static</code> by default; <code>VTK_LINK_TYPE=shared</code> selects the Windows shared-DLL build).</li>
+<li><strong>built-shared</strong> — VTK configured from source with <code>BUILD_SHARED_LIBS=ON</code> and a curated 17-module list, installed into the runner (cached with <code>cache-version: downstream-check-v1</code>). This leg proves rvtk’s flags work against a shared VTK on the <em>non</em>-Windows platforms too.</li>
+</ul>
+<h3 id="the-smoke-test">The smoke test</h3>
+<p>The placeholder C++ file created by <code>use_cpp11()</code> is replaced by a small program (<code>downstream-check.yaml:318–362</code>) that deliberately spans several VTK modules so a single missing <code>-l</code> flag fails the link:</p>
+<ul>
+<li><code>vtkPolyData</code> — CommonDataModel</li>
+<li><code>vtkPLYReader</code> — IOPLY</li>
+<li><code>vtkPNGReader</code> — IOImage</li>
+<li><code>vtkSphereSource</code> — FiltersSources</li>
+<li><code>vtkExtractGeometry</code> — FiltersExtraction</li>
+</ul>
+<p>(<code>vtkCellGridReader</code> / <code>IOCellGrid</code> is covered by the <code>prebuilt-audit</code> legs.)</p>
+<h3 id="the-fedora-clang-libc-legs">The fedora-clang / libc++ legs</h3>
+<p>Two legs force the <code>clang++ -stdlib=libc++</code> toolchain through <code>R_MAKEVARS_USER</code>, so rvtk’s configure detects libc++ and selects the <code>*-linux-x86_64-libcxx</code> archive. They then assert (<code>downstream-check.yaml:252–278</code>) that:</p>
+<ul>
+<li><code>VTK_STDLIB</code> in <code>vtk.conf</code> is exactly <code>libc++</code>; and</li>
+<li>the <em>downloaded</em> <code>libvtkscn</code> archive is free of the libstdc++-ABI symbols (<code>__try_use_facet</code>, <code>__cxa_call_terminate</code>) that made 0.2.0 unloadable on CRAN’s <code>r-devel-linux-x86_64-fedora-clang</code> flavor (rvtk issue #15).</li>
+</ul>
+<p>The checked-in comment at lines 78–84 of the workflow explains why this matters: CRAN compiles R packages with clang defaulting to libc++, which cannot <code>dlopen</code> a GCC/libstdc++-built archive.</p>
+<h2 id="the-real-consumer-riot-check.yaml">The real consumer: <code>riot-check.yaml</code></h2>
+<p>File: <code>.github/workflows/riot-check.yaml</code> (299 lines; workflow-level <code>cache-version: riot-check-v1</code>).</p>
+<p><code>riot</code> (tractoverse/riot) is the canonical real-world consumer of rvtk: its C++ reads and writes VTK bundle files (<code>.vtk</code>, <code>.vtp</code>). It was the package whose CI failures originally motivated rvtk’s pre-built archives, its module-linked flags, and the ABI guards, so it is the natural end-to-end test. Unlike <code>downstream-check</code>, this workflow does <strong>not</strong> scaffold a fake package: it checks out riot’s dev branch, installs it against the checked-out rvtk, and proves the link by processing riot’s real shipped files.</p>
+<h3 id="the-matrix-1">The matrix</h3>
+<p>Eleven legs (<code>riot-check.yaml:63–75</code>):</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>OS</th>
+<th>R</th>
+<th>VTK strategy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>macOS (release)</td>
+<td>release</td>
+<td>system, prebuilt-static, built-shared</td>
+</tr>
+<tr class="even">
+<td>Windows (release)</td>
+<td>release</td>
+<td>system, prebuilt-static, prebuilt-shared</td>
+</tr>
+<tr class="odd">
+<td>Linux</td>
+<td>devel</td>
+<td>prebuilt-static</td>
+</tr>
+<tr class="even">
+<td>Linux</td>
+<td>release</td>
+<td>system, prebuilt-static, built-shared</td>
+</tr>
+<tr class="odd">
+<td>Linux</td>
+<td>oldrel-1</td>
+<td>prebuilt-static</td>
+</tr>
+</tbody>
+</table>
+<h3 id="version-pinning">Version pinning</h3>
+<p><code>riot</code>’s DESCRIPTION declares <code>Imports: rvtk</code> and <code>Remotes: astamm/rvtk</code>. To stop pak from silently pulling <code>astamm/rvtk@main</code>, the workflow installs the local checkout explicitly (<code>riot-check.yaml:218–222</code>):</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pkg_install</span>(<span class="fu">c</span>(<span class="st">&quot;local::riot&quot;</span>, <span class="st">&quot;local::.&quot;</span>), <span class="at">upgrade =</span> <span class="cn">FALSE</span>, <span class="at">dependencies =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>and then <strong>asserts</strong> (<code>riot-check.yaml:228–236</code>) that the installed rvtk version equals the checked-out version, failing loudly if a silent downgrade would mask a regression.</p>
+<h3 id="the-real-file-round-trip">The real file round-trip</h3>
+<p>The workflow reads riot’s legacy <code>.vtk</code> and XML <code>.vtp</code> bundles (<code>UF_left.vtk</code> / <code>UF_left.vtp</code>) with <code>read_bundle()</code>, writes one back with <code>write_bundle()</code>, and re-reads it (<code>riot-check.yaml:244–261</code>). This exercises exactly the VTK classes riot links against (<code>vtkPolyDataReader</code>, <code>vtkXMLPolyDataReader</code>, <code>vtkPolyDataWriter</code>, <code>vtkXMLPolyDataWriter</code>) — a stronger guarantee than a synthetic smoke test, and it exercises the writer path as well.</p>
+<p>It then runs <code>rcmdcheck::rcmdcheck()</code> on riot (a clean source build through riot’s own <code>Makevars</code> → <code>tools/configure.R</code> → rvtk flag resolution) and riot’s tinytest suite.</p>
+<h2 id="cran-checker-environments-prebuilt-audit.yaml">CRAN checker environments: <code>prebuilt-audit.yaml</code></h2>
+<p>File: <code>.github/workflows/prebuilt-audit.yaml</code> (244 lines).</p>
+<p>Three of the eight archives — darwin-x86_64, linux-aarch64, and musl — cannot be exercised on hosted GitHub runners (<code>build-vtk-libs.yml</code> itself notes this for the musl job, which has to run <code>docker run alpine:3.22</code> rather than a <code>container:</code> job because Actions’ Node.js runtime is glibc-linked). The <code>prebuilt-audit</code> workflow replicates the two CRAN checker environments that use those archives:</p>
+<ol type="1">
+<li><strong>Linux aarch64</strong> (<code>prebuilt-audit.yaml:36–131</code>) — runs on <code>ubuntu-24.04-arm</code> inside <code>ghcr.io/r-devel/rcheckserver/ubuntu:latest</code>, the exact image CRAN’s linux-arm64 checker uses. It builds the rvtk source tarball, installs it, asserts the aarch64 archive was selected, runs the tinytest suite, then compiles, links, and runs a C++ program against the real archives (this is where <code>vtkCellGridReader</code> / <code>IOCellGrid</code> is baked into the smoke test).</li>
+<li><strong>Linux x86_64 musl</strong> (<code>prebuilt-audit.yaml:140–244</code>) — runs inside <code>ghcr.io/bastistician/rcheck-musl:latest</code> (Alpine, R built against musl). Same recipe, asserting the musl archive is selected and that the busybox <code>mktemp</code> guard from 0.2.0’s fix still holds.</li>
+</ol>
+<p>These legs exercise the configure-time <em>download</em> path (plain git fetch + <code>R CMD build</code>/<code>INSTALL</code>), which the other workflows only reach through <code>pak::local_install()</code>.</p>
+<h2 id="how-the-archives-themselves-are-validated">How the archives themselves are validated</h2>
+<p><code>build-vtk-libs.yml</code> (1177 lines) publishes the archives, but it also runs two quality gates on every build before packaging (plus the musl-specific guards):</p>
+<ul>
+<li><strong>Whole-archive link check</strong> (Linux job, <code>build-vtk-libs.yml:641–672</code>): an empty <code>main</code> linked with <code>-Wl,--whole-archive</code> over <em>every</em> static library, forcing every member object to resolve. This catches any internally inconsistent or dead module, including inter-module references that a consumer’s selective link would never pull in.</li>
+<li><strong>macOS deployment-target check</strong> (<code>build-vtk-libs.yml:427–455</code> and <code>533–561</code>): <code>otool -l</code> dumps <code>LC_BUILD_VERSION</code> for every member object of every static library and asserts <code>minos == 13.0</code>, the <code>CMAKE_OSX_DEPLOYMENT_TARGET</code> passed to configure. This is the regression guard for rvtk issue #16 (archives built on macOS 26 runners carried <code>minos 26.0</code> and warned when linked into R packages targeting older macOS).</li>
+<li><strong>libc++-ABI check</strong> (libcxx job, <code>build-vtk-libs.yml:844–885</code>): the same <code>__try_use_facet</code> / <code>__cxa_call_terminate</code> scan that <code>downstream-check</code> re-runs on the downloaded archive, asserted <em>before</em> packaging (rvtk issue #15).</li>
+<li><strong>musl-specific guards</strong>: the Alpine build patches a viskores preprocessor test (<code>build-vtk-libs.yml:945</code>) and builds loguru with <code>-DLOGURU_STACKTRACES=0</code> (<code>build-vtk-libs.yml:986</code>) because <code>LOGURU_STACKTRACES</code> on POSIX pulls in glibc-only backtrace symbols.</li>
+</ul>
+<h3 id="what-is-not-covered-by-ci">What is <em>not</em> covered by CI</h3>
+<ul>
+<li>The <strong>system-VTK</strong> behavior is only tested for the distributions the hosted runners provide (Homebrew on macOS, apt on Ubuntu, Rtools45 on Windows); CRAN’s own 13-flavor checks cover the rest.</li>
+<li><strong>Memory checkers</strong>: <code>R CMD check</code>’s Valgrind leg reports ~1.5 KB “definitely lost” inside VTK’s pipeline internals (<code>vtkInformation</code>, pipeline executives). This is inherent to the statically linked build and is suppressed with the shipped <code>inst/valgrind/vtk.supp</code> (see the “Memory checkers” section of the rvtk vignette); the pre-built distribution does not add a Valgrind clean-run gate.</li>
+</ul>
+<h2 id="module-availability-coverage">Module-availability coverage</h2>
+<p>Every archive ships a <code>vtk_modules.txt</code> recording the exact module set it was built with, and <code>available_modules()</code> reports it at run time. The <code>downstream-check</code> smoke test links modules from five different kits (Common<em>, IO</em>, Filters<em>, …) to prove the multi-module link works; the <code>prebuilt-audit</code> legs add a sixth (<code>IOCellGrid</code>). The full 160-library set (110 VTK kit modules, <code>libvtksys</code>, 23 viskores libraries, and 26 third-party libraries) is exercised as a </em>whole* by the whole-archive link check at build time, and per-archive selection is asserted in both <code>prebuilt-audit</code> legs.</p>
+<h2 id="summary">Summary</h2>
+<p>This is the integration-testing pyramid rvtk relies on:</p>
+<ul>
+<li><strong>many cheap assertions</strong> on a scaffolded consumer across every platform × VTK-strategy combination (<code>downstream-check</code>, 20 legs);</li>
+<li><strong>real-world proof</strong> on the package that motivated rvtk (<code>riot-check</code>, 11 legs);</li>
+<li><strong>environment-exact</strong> replication of the CRAN checkers no hosted runner can reach (<code>prebuilt-audit</code>, 2 legs); and</li>
+<li><strong>build-time gates</strong> that refuse to publish an archive that would fail any of the above (<code>build-vtk-libs</code>).</li>
+</ul>
+<p>If you are writing a downstream package, the practical takeaway is: the strongest guarantee comes from the <code>riot-check</code> workflow — a real package with real VTK files. Add the same kind of round-trip test to your own package, and run it against both a system VTK and rvtk’s pre-built static archives.</p>
+
+
+
+
+
+</body></html>
