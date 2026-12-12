@@ -1,3 +1,40 @@
+# rvtk 0.3.1
+
+### Bug fixes
+
+* **The package now requires compilation (`NeedsCompilation: yes`).** rvtk
+  ships CPU-family-dependent static VTK libraries (the pre-built fallback),
+  but `NeedsCompilation: no` made package managers treat it as portable and
+  reuse one architecture's build everywhere, which broke arm64 installs
+  (tractoverse/riot#27).  A minimal native routine in `src/rvtk.c` forces
+  every architecture to run `configure` and link the architecture-specific
+  pre-built archives.
+
+### Internal changes
+
+* `configure` records the normalized host architecture as `VTK_ARCH` in
+  `vtk.conf`, so the exact binary a build resolved to is auditable
+  (`rvtk::VtkVersion()`/`available_modules()` diagnostics).
+* The pre-built **Linux aarch64** archive is now built on an
+  `ubuntu-22.04-arm` runner (GCC 11 / glibc 2.35) instead of
+  `ubuntu-24.04-arm`.  Linking the previous GCC 13 / glibc 2.39-built archive
+  into a package on Ubuntu 22.04 failed to load with an undefined libstdc++
+  internal symbol (`__try_use_facet`, tractoverse/riot#27).
+* The pre-built **Linux x86_64** archive is likewise rebuilt on
+  `ubuntu-22.04` (GCC 11 / glibc 2.35) instead of `ubuntu-latest`
+  (GCC 13 / glibc 2.39).  The x86_64 twin of the same defect caused the same
+  `__try_use_facet`-style load failure on Ubuntu 22.04 (tractoverse/riot#27).
+  The archive is republished on the v9.7.2 GitHub release.
+* The pre-built **macOS x86_64** archive is now built with
+  `-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0` instead of 13.0, so it links when R is
+  built for macOS 11 (CRAN's `r-release-macos-x86_64` flavor); the arm64
+  archive stays at 13.0. The build workflow threads the deployment target
+  through per-job `MACOS_DEPLOYMENT_TARGET` and asserts the resulting `minos`
+  before packaging.
+* New `prebuilt-audit` leg `arm64-ubuntu2204` builds R from source inside
+  `ubuntu:22.04` on an arm64 runner and proves the whole chain (rvtk install,
+  C++ compile/link/run) on the exact platform that failed.
+
 # rvtk 0.3.0
 
 ### New features

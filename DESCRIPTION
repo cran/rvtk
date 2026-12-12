@@ -1,6 +1,6 @@
 Package: rvtk
 Title: Bindings for the Visualization Toolkit ('VTK')
-Version: 0.3.0
+Version: 0.3.1
 Authors@R: c(
     person(
         given = "Aymeric",
@@ -23,14 +23,14 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 URL: https://github.com/astamm/rvtk, https://astamm.github.io/rvtk/
 BugReports: https://github.com/astamm/rvtk/issues
-NeedsCompilation: no
+NeedsCompilation: yes
 Suggests: cli, knitr, quarto, tinytest
 Config/roxygen2/version: 8.1.1
 Config/roxygen2/markdown: TRUE
 VignetteBuilder: quarto
-Packaged: 2026-12-03 07:57:26 UTC; stamm-a
+Packaged: 2026-12-12 22:10:50 UTC; stamm-a
 Author: Aymeric Stamm [aut, cre, cph] (ORCID:
     <https://orcid.org/0000-0002-8725-3654>)
 Maintainer: Aymeric Stamm <aymeric.stamm@cnrs.fr>
 Repository: CRAN
-Date/Publication: 2026-12-03 12:30:02 UTC
+Date/Publication: 2026-12-12 23:00:02 UTC
